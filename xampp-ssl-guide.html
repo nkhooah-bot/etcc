@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>XAMPP SSL Configuration Guide</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Syne:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0f14;
+    --surface: #13161e;
+    --surface2: #1a1e28;
+    --border: #252a38;
+    --accent: #00d4aa;
+    --accent2: #f7b731;
+    --danger: #ff6b6b;
+    --text: #e8eaf0;
+    --muted: #6b7280;
+    --code-bg: #0a0c10;
+    --step-done: #00d4aa22;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Syne', sans-serif;
+    min-height: 100vh;
+    padding: 0;
+    overflow-x: hidden;
+  }
+
+  /* Header */
+  header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 2.5rem 3rem;
+    position: relative;
+    overflow: hidden;
+  }
+  header::before {
+    content: '';
+    position: absolute;
+    top: -60px; right: -60px;
+    width: 220px; height: 220px;
+    border-radius: 50%;
+    background: radial-gradient(circle, #00d4aa18 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .header-tag {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--accent);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    margin-bottom: 0.75rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .header-tag::before {
+    content: '';
+    display: inline-block;
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--accent);
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+  }
+  header h1 {
+    font-size: 2.2rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+    margin-bottom: 0.5rem;
+  }
+  header h1 span { color: var(--accent); }
+  .header-sub {
+    color: var(--muted);
+    font-size: 0.95rem;
+    font-weight: 400;
+  }
+  .header-meta {
+    margin-top: 1.5rem;
+    display: flex;
+    gap: 1.5rem;
+    flex-wrap: wrap;
+  }
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 0.3rem 0.75rem;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--muted);
+  }
+  .badge.accent { border-color: var(--accent); color: var(--accent); }
+
+  /* Layout */
+  .container {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 3rem 2rem;
+  }
+
+  /* Progress bar */
+  .progress-bar-wrap {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1.25rem 1.5rem;
+    margin-bottom: 2.5rem;
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+  }
+  .progress-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+  .progress-track {
+    flex: 1;
+    height: 6px;
+    background: var(--border);
+    border-radius: 99px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), #00a880);
+    border-radius: 99px;
+    width: 0%;
+    transition: width 0.5s ease;
+  }
+  .progress-count {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--accent);
+    white-space: nowrap;
+  }
+
+  /* Steps */
+  .step {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    margin-bottom: 1.25rem;
+    overflow: hidden;
+    transition: border-color 0.3s;
+    cursor: pointer;
+  }
+  .step:hover { border-color: #353a50; }
+  .step.done { border-color: var(--accent); background: var(--step-done); }
+  .step.done .step-num { background: var(--accent); color: #000; }
+
+  .step-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+    padding: 1.25rem 1.5rem;
+    user-select: none;
+  }
+  .step-num {
+    flex-shrink: 0;
+    width: 32px; height: 32px;
+    border-radius: 8px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--accent);
+    transition: background 0.3s, color 0.3s;
+    margin-top: 2px;
+  }
+  .step-title-wrap { flex: 1; }
+  .step-title {
+    font-size: 1rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    margin-bottom: 0.2rem;
+  }
+  .step-desc {
+    font-size: 0.82rem;
+    color: var(--muted);
+    font-weight: 400;
+  }
+  .step-chevron {
+    flex-shrink: 0;
+    color: var(--muted);
+    transition: transform 0.3s;
+    margin-top: 4px;
+  }
+  .step.open .step-chevron { transform: rotate(180deg); }
+  .step-check {
+    flex-shrink: 0;
+    width: 20px; height: 20px;
+    border-radius: 50%;
+    border: 2px solid var(--border);
+    margin-top: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.3s, border-color 0.3s;
+  }
+  .step.done .step-check {
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+  .step-check svg { display: none; }
+  .step.done .step-check svg { display: block; }
+
+  /* Step body */
+  .step-body {
+    display: none;
+    padding: 0 1.5rem 1.5rem 1.5rem;
+    border-top: 1px solid var(--border);
+    animation: fadeIn 0.2s ease;
+  }
+  .step.open .step-body { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+
+  .step-body p {
+    font-size: 0.9rem;
+    color: #b0b4c0;
+    line-height: 1.7;
+    margin: 1rem 0 0.75rem;
+    font-weight: 400;
+  }
+
+  /* Code blocks */
+  .code-block {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+    margin: 0.75rem 0;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .code-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.5rem 1rem;
+    background: #0f111a;
+    border-bottom: 1px solid var(--border);
+  }
+  .code-lang {
+    font-size: 0.65rem;
+    color: var(--muted);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+  .copy-btn {
+    background: none;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.65rem;
+    padding: 0.2rem 0.6rem;
+    border-radius: 4px;
+    cursor: pointer;
+    letter-spacing: 0.05em;
+    transition: color 0.2s, border-color 0.2s;
+  }
+  .copy-btn:hover { color: var(--accent); border-color: var(--accent); }
+  .copy-btn.copied { color: var(--accent); border-color: var(--accent); }
+
+  pre {
+    padding: 1rem;
+    font-size: 0.82rem;
+    line-height: 1.7;
+    overflow-x: auto;
+    color: #d4d8e8;
+  }
+  pre .prompt { color: var(--accent); user-select: none; }
+  pre .root-prompt { color: var(--danger); user-select: none; }
+  pre .comment { color: var(--muted); font-style: italic; }
+  pre .cmd { color: #7dd3fc; }
+  pre .output { color: #6b7280; }
+  pre .ok { color: var(--accent); }
+  pre .warn { color: var(--accent2); }
+
+  /* Note / warning boxes */
+  .note {
+    display: flex;
+    gap: 0.75rem;
+    padding: 0.85rem 1rem;
+    border-radius: 8px;
+    margin: 0.75rem 0;
+    font-size: 0.85rem;
+    line-height: 1.6;
+  }
+  .note.info { background: #00d4aa0e; border-left: 3px solid var(--accent); }
+  .note.warn { background: #f7b7310e; border-left: 3px solid var(--accent2); }
+  .note.danger { background: #ff6b6b0e; border-left: 3px solid var(--danger); }
+  .note-icon { flex-shrink: 0; font-size: 1rem; }
+  .note b { font-weight: 700; }
+
+  /* Mark step button */
+  .mark-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 1.25rem;
+    background: none;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75rem;
+    padding: 0.4rem 0.9rem;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .mark-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .step.done .mark-btn { border-color: var(--accent); color: var(--accent); }
+
+  /* Footer */
+  footer {
+    text-align: center;
+    padding: 2rem;
+    color: var(--muted);
+    font-size: 0.8rem;
+    border-top: 1px solid var(--border);
+    font-family: 'JetBrains Mono', monospace;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-tag">System Administration Guide</div>
+  <h1>XAMPP <span>SSL Config</span><br>on LAMPP Server</h1>
+  <p class="header-sub">Step-by-step guide for configuring httpd-ssl.conf via SSH on prodeservap01</p>
+  <div class="header-meta">
+    <span class="badge accent">🖥 prodeservap01</span>
+    <span class="badge">📦 XAMPP 7.3.31-3</span>
+    <span class="badge">🔐 HTTPS / SSL</span>
+    <span class="badge">🐧 Linux</span>
+  </div>
+</header>
+
+<div class="container">
+
+  <div class="progress-bar-wrap">
+    <span class="progress-label">PROGRESS</span>
+    <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+    <span class="progress-count" id="progressCount">0 / 6</span>
+  </div>
+
+  <!-- STEP 1 -->
+  <div class="step" id="step-1" onclick="toggleStep(1)">
+    <div class="step-header">
+      <div class="step-num">01</div>
+      <div class="step-title-wrap">
+        <div class="step-title">SSH into the Server</div>
+        <div class="step-desc">Login as n.nkhooa on 192.168.124.136</div>
+      </div>
+      <div class="step-check">
+        <svg width="11" height="9" viewBox="0 0 11 9" fill="none"><path d="M1 4L4 7L10 1" stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+      <svg class="step-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+    </div>
+    <div class="step-body">
+      <p>Open your terminal and connect to the production server via SSH using your credentials.</p>
+      <div class="code-block">
+        <div class="code-header"><span class="code-lang">bash — local terminal</span><button class="copy-btn" onclick="copyCode(this, event)">copy</button></div>
+        <pre><span class="prompt">$ </span><span class="cmd">ssh n.nkhooa@192.168.124.136</span>
+<span class="output">n.nkhooa@192.168.124.136's password: <em>[enter password]</em></span>
+<span class="output">Last login: Wed Mar 25 15:43:02 2026 from 192.168.114.124</span></pre>
+      </div>
+      <div class="note info"><span class="note-icon">ℹ️</span><div>After login, your prompt will look like <code>[n.nkhooa@prodeservap01 ~]$</code>. You are now in your home directory <code>/home/n.nkhooa</code>.</div></div>
+      <button class="mark-btn" onclick="markDone(1, event)">✓ Mark as done</button>
+    </div>
+  </div>
+
+  <!-- STEP 2 -->
+  <div class="step" id="step-2" onclick="toggleStep(2)">
+    <div class="step-header">
+      <div class="step-num">02</div>
+      <div class="step-title-wrap">
+        <div class="step-title">Navigate to the XAMPP SSL Config Directory</div>
+        <div class="step-desc">Go to /opt/lampp/etc/extra</div>
+      </div>
+      <div class="step-check">
+        <svg width="11" height="9" viewBox="0 0 11 9" fill="none"><path d="M1 4L4 7L10 1" stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+      <svg class="step-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+    </div>
+    <div class="step-body">
+      <p>Navigate step by step to the XAMPP extra configuration directory where <code>httpd-ssl.conf</code> lives.</p>
+      <div class="code-block">
+        <div class="code-header"><span class="code-lang">bash</span><button class="copy-btn" onclick="copyCode(this, event)">copy</button></div>
+        <pre><span class="prompt">[n.nkhooa@prodeservap01 ~]$ </span><span class="cmd">cd /opt/</span>
+<span class="prompt">[n.nkhooa@prodeservap01 opt]$ </span><span class="cmd">cd lampp</span>
+<span class="prompt">[n.nkhooa@prodeservap01 lampp]$ </span><span class="cmd">cd etc</span>
+<span class="prompt">[n.nkhooa@prodeservap01 etc]$ </span><span class="cmd">cd extra</span></pre>
+      </div>
+      <div class="note info"><span class="note-icon">💡</span><div>You can do this in one command: <code>cd /opt/lampp/etc/extra</code></div></div>
+      <button class="mark-btn" onclick="markDone(2, event)">✓ Mark as done</button>
+    </div>
+  </div>
+
+  <!-- STEP 3 -->
+  <div class="step" id="step-3" onclick="toggleStep(3)">
+    <div class="step-header">
+      <div class="step-num">03</div>
+      <div class="step-title-wrap">
+        <div class="step-title">Switch to Root User</div>
+        <div class="step-desc">Elevate privileges with sudo su -</div>
+      </div>
+      <div class="step-check">
+        <svg width="11" height="9" viewBox="0 0 11 9" fill="none"><path d="M1 4L4 7L10 1" stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+      <svg class="step-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+    </div>
+    <div class="step-body">
+      <p>Editing Apache configuration files requires root privileges. Switch to root using <code>sudo su -</code>.</p>
+      <div class="code-block">
+        <div class="code-header"><span class="code-lang">bash</span><button class="copy-btn" onclick="copyCode(this, event)">copy</button></div>
+        <pre><span class="prompt">[n.nkhooa@prodeservap01 extra]$ </span><span class="cmd">sudo su -</span>
+<span class="root-prompt">-bash-4.2# </span><span class="comment"># You are now root</span></pre>
+      </div>
+      <div class="note warn"><span class="note-icon">⚠️</span><div><b>Caution:</b> You now have full root access. Be careful with every command — incorrect changes can bring down the web server.</div></div>
+      <p>Navigate back to the config directory (sudo su - resets your path to root's home):</p>
+      <div class="code-block">
+        <div class="code-header"><span class="code-lang">bash</span><button class="copy-btn" onclick="copyCode(this, event)">copy</button></div>
+        <pre><span class="root-prompt">-bash-4.2# </span><span class="cmd">cd /opt/lampp/etc/extra</span></pre>
+      </div>
+      <button class="mark-btn" onclick="markDone(3, event)">✓ Mark as done</button>
+    </div>
+  </div>
+
+  <!-- STEP 4 -->
+  <div class="step" id="step-4" onclick="toggleStep(4)">
+    <div class="step-header">
+      <div class="step-num">04</div>
+      <div class="step-title-wrap">
+        <div class="step-title">Edit httpd-ssl.conf</div>
+        <div class="step-desc">Open and modify the SSL configuration file in vi</div>
+      </div>
+      <div class="step-check">
+        <svg width="11" height="9" viewBox="0 0 11 9" fill="none"><path d="M1 4L4 7L10 1" stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+      <svg class="step-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+    </div>
+    <div class="step-body">
+      <p>Open the SSL configuration file using the <code>vi</code> text editor.</p>
+      <div class="code-block">
+        <div class="code-header"><span class="code-lang">bash</span><button class="copy-btn" onclick="copyCode(this, event)">copy</button></div>
+        <pre><span class="root-prompt">-bash-4.2# </span><span class="cmd">vi httpd-ssl.conf</span></pre>
+      </div>
+      <div class="note info"><span class="note-icon">📝</span><div><b>vi quick reference:</b>
+        <br>• Press <code>i</code> to enter insert/edit mode
+        <br>• Press <code>Esc</code> to exit insert mode
+        <br>• Type <code>:wq</code> then Enter to save and quit
+        <br>• Type <code>:q!</code> then Enter to quit without saving
+      </div></div>
+      <div class="note warn"><span class="note-icon">⚠️</span><div>Common settings to verify or update in this file include <code>SSLCertificateFile</code>, <code>SSLCertificateKeyFile</code>, <code>ServerName</code>, and <code>Listen</code> port (usually 443).</div></div>
+      <button class="mark-btn" onclick="markDone(4, event)">✓ Mark as done</button>
+    </div>
+  </div>
+
+  <!-- STEP 5 -->
+  <div class="step" id="step-5" onclick="toggleStep(5)">
+    <div class="step-header">
+      <div class="step-num">05</div>
+      <div class="step-title-wrap">
+        <div class="step-title">Restart XAMPP</div>
+        <div class="step-desc">Apply your changes by restarting all services</div>
+      </div>
+      <div class="step-check">
+        <svg width="11" height="9" viewBox="0 0 11 9" fill="none"><path d="M1 4L4 7L10 1" stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+      <svg class="step-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+    </div>
+    <div class="step-body">
+      <p>After saving your edits, restart XAMPP to apply the new SSL configuration.</p>
+      <div class="code-block">
+        <div class="code-header"><span class="code-lang">bash</span><button class="copy-btn" onclick="copyCode(this, event)">copy</button></div>
+        <pre><span class="root-prompt">-bash-4.2# </span><span class="cmd">/opt/lampp/xampp restart</span>
+<span class="output">Restarting XAMPP for Linux 7.3.31-3...</span>
+<span class="output">XAMPP: Stopping Apache...  </span><span class="ok">ok.</span>
+<span class="output">XAMPP: Stopping MySQL...   </span><span class="warn">not running.</span>
+<span class="output">XAMPP: Stopping ProFTPD... </span><span class="ok">ok.</span>
+<span class="output">XAMPP: Starting Apache...  </span><span class="ok">ok.</span>
+<span class="output">XAMPP: Starting MySQL...   </span><span class="ok">ok.</span>
+<span class="output">XAMPP: Starting ProFTPD... </span><span class="ok">ok.</span></pre>
+      </div>
+      <div class="note info"><span class="note-icon">ℹ️</span><div><b>MySQL "not running" on stop</b> is expected if MySQL was already stopped before the restart. All services starting with <code>ok</code> confirms a successful restart.</div></div>
+      <button class="mark-btn" onclick="markDone(5, event)">✓ Mark as done</button>
+    </div>
+  </div>
+
+  <!-- STEP 6 -->
+  <div class="step" id="step-6" onclick="toggleStep(6)">
+    <div class="step-header">
+      <div class="step-num">06</div>
+      <div class="step-title-wrap">
+        <div class="step-title">Handle the mysql.server Warning</div>
+        <div class="step-desc">Understand and resolve the "No such process" message</div>
+      </div>
+      <div class="step-check">
+        <svg width="11" height="9" viewBox="0 0 11 9" fill="none"><path d="M1 4L4 7L10 1" stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+      <svg class="step-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+    </div>
+    <div class="step-body">
+      <p>After the restart, you may see this warning:</p>
+      <div class="code-block">
+        <div class="code-header"><span class="code-lang">output</span></div>
+        <pre><span class="warn">/opt/lampp/bin/mysql.server: line 264: kill: (10939) - No such process</span></pre>
+      </div>
+      <div class="note warn"><span class="note-icon">⚠️</span><div><b>What this means:</b> The stop script tried to kill an old MySQL process ID (PID 10939) that no longer exists — because MySQL was already stopped. This is a <b>harmless stale PID warning</b>, not an error.</div></div>
+      <p>To confirm MySQL started successfully despite the warning, check its status:</p>
+      <div class="code-block">
+        <div class="code-header"><span class="code-lang">bash</span><button class="copy-btn" onclick="copyCode(this, event)">copy</button></div>
+        <pre><span class="root-prompt">-bash-4.2# </span><span class="cmd">/opt/lampp/bin/mysql -u root -e "SELECT 1;"</span>
+<span class="output">+---+
+| 1 |
++---+
+| 1 |
++---+</span>
+<span class="comment"># If you see output above, MySQL is running fine ✓</span></pre>
+      </div>
+      <div class="note info"><span class="note-icon">✅</span><div>If MySQL responds to queries, your setup is working correctly. The stale PID warning can be safely ignored. Optionally, delete the stale PID file: <code>rm -f /opt/lampp/var/mysql/*.pid</code></div></div>
+      <button class="mark-btn" onclick="markDone(6, event)">✓ Mark as done</button>
+    </div>
+  </div>
+
+</div>
+
+<footer>prodeservap01 · XAMPP 7.3.31-3 · SSL Configuration Guide</footer>
+
+<script>
+  const TOTAL = 6;
+  const done = new Set();
+
+  function toggleStep(n) {
+    const el = document.getElementById('step-' + n);
+    const isOpen = el.classList.contains('open');
+    document.querySelectorAll('.step.open').forEach(s => s.classList.remove('open'));
+    if (!isOpen) el.classList.add('open');
+  }
+
+  function markDone(n, e) {
+    e.stopPropagation();
+    const el = document.getElementById('step-' + n);
+    if (done.has(n)) {
+      done.delete(n);
+      el.classList.remove('done');
+      el.querySelector('.mark-btn').textContent = '✓ Mark as done';
+    } else {
+      done.add(n);
+      el.classList.add('done');
+      el.querySelector('.mark-btn').textContent = '✓ Completed';
+    }
+    updateProgress();
+  }
+
+  function updateProgress() {
+    const pct = (done.size / TOTAL) * 100;
+    document.getElementById('progressFill').style.width = pct + '%';
+    document.getElementById('progressCount').textContent = done.size + ' / ' + TOTAL;
+  }
+
+  function copyCode(btn, e) {
+    e.stopPropagation();
+    const pre = btn.closest('.code-block').querySelector('pre');
+    const text = Array.from(pre.childNodes)
+      .filter(n => !n.classList?.contains('prompt') && !n.classList?.contains('root-prompt'))
+      .map(n => n.textContent).join('').trim();
+    navigator.clipboard.writeText(text).then(() => {
+      btn.textContent = 'copied!';
+      btn.classList.add('copied');
+      setTimeout(() => { btn.textContent = 'copy'; btn.classList.remove('copied'); }, 1800);
+    });
+  }
+
+  // Open first step by default
+  toggleStep(1);
+</script>
+</body>
+</html>
